@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400&family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap');
+
+        :root {
+            --red-bg: #e53935;
+            --soft-pink: #fff0f0;
+            --white: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0; min-height: 100%;
+            font-family: 'Montserrat', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--soft-pink);
+        }
+
+        .screen {
+            position: fixed; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; transition: opacity 0.8s ease-in-out;
+            z-index: 10;
+        }
+
+        .hidden { opacity: 0; pointer-events: none; }
+
+        /* --- ЭКРАН 1 --- */
+        #screen1 { background-color: var(--soft-pink); }
+        .hey-babe { 
+            font-family: 'Playfair Display', serif; 
+            font-style: italic; font-weight: 700;
+            color: var(--red-bg); font-size: 2.8rem; margin-bottom: 30px;
+        }
+        .new-email { 
+            font-family: 'Playfair Display', serif;
+            font-style: italic; font-weight: 700;
+            color: var(--red-bg); font-size: 1.1rem; margin-top: 35px; 
+        }
+        .envelope {
+            width: 180px; height: 120px; background: var(--red-bg); position: relative;
+            cursor: pointer; border-radius: 4px; animation: float 3s infinite ease-in-out;
+        }
+        .envelope::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            border-top: 70px solid #ef5350; border-left: 90px solid transparent; border-right: 90px solid transparent;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        /* --- ЭКРАН 2 --- */
+        #screen2 { background-color: var(--white); }
+        .info-card {
+            background-color: var(--red-bg); color: var(--white); padding: 45px;
+            border-radius: 20px; text-align: left; width: 85%; max-width: 360px;
+        }
+        .info-card p { font-size: 1.1rem; margin: 15px 0; font-weight: 200; }
+        .info-card b { 
+            font-family: 'Playfair Display', serif; font-style: italic;
+            font-weight: 700; margin-right: 8px; font-size: 1.3rem;
+        }
+        .next-btn {
+            margin-top: 45px; padding: 14px 40px; border: 1px solid var(--red-bg);
+            border-radius: 35px; background: transparent; color: var(--red-bg);
+            font-family: 'Playfair Display', serif; font-style: italic; cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* --- ЭКРАН 3 --- */
+        #screen3 { 
+            background-color: var(--red-bg); 
+            display: none; 
+            min-height: 100vh;
+            padding: 80px 0; /* Больше отступа сверху из-за лент */
+            box-sizing: border-box;
+            position: relative;
+        }
+        #screen3.visible { display: block; }
+        
+        /* Ленты (флажки) - теперь их меньше и они аккуратнее */
+        .flags {
+            position: absolute; top: 0; left: 0; width: 100%; height: 50px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none"><polygon points="0,0 10,0 5,12" fill="white" opacity="0.7"/><polygon points="20,0 30,0 25,12" fill="%23ffcdd2" opacity="0.8"/><polygon points="40,0 50,0 45,12" fill="white" opacity="0.7"/><polygon points="60,0 70,0 65,12" fill="%23ffcdd2" opacity="0.8"/><polygon points="80,0 90,0 85,12" fill="white" opacity="0.7"/></svg>');
+            background-size: 300px 40px; background-repeat: repeat-x;
+            z-index: 5;
+        }
+
+        .final-content { 
+            margin: 0 auto; 
+            text-align: center; 
+            color: var(--white); 
+            width: 92%; 
+            max-width: 900px;
+        }
+
+        .photo-wrapper { position: relative; display: inline-block; margin-bottom: 40px; }
+        .main-photo { width: 240px; border: 8px solid white; border-radius: 12px; }
+        
+        .sticker { position: absolute; font-size: 3.5rem; filter: drop-shadow(3px 3px 0px white); }
+        .s1 { top: -25px; right: -35px; transform: rotate(15deg); }
+        .s2 { bottom: 10px; left: -45px; transform: rotate(-15deg); }
+        
+        .long-text {
+            font-family: 'Montserrat', sans-serif; 
+            font-weight: 300; 
+            font-size: 1.05rem;
+            line-height: 1.8;
+            width: 100%;
+            text-align: left; 
+            opacity: 0.95;
+            letter-spacing: 0.4px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        
+        .confetti { position: fixed; width: 6px; height: 6px; top: -10px; z-index: 100; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="screen1" class="screen">
+        <div class="hey-babe">hey babe!</div>
+        <div class="envelope" onclick="goToScreen2()"></div>
+        <div class="new-email">YOU'VE GOT NEW EMAIL</div>
+    </div>
+
+    <div id="screen2" class="screen hidden">
+        <div class="info-card">
+            <p><b>From:</b> <span>sarko</span></p>
+            <p><b>To:</b> <span>my soul</span></p>
+            <p><b>Message:</b> <br>check out this awesome surprise for you!</p>
+        </div>
+        <button class="next-btn" onclick="goToScreen3()">click babe</button>
+    </div>
+
+    <div id="screen3">
+        <div class="flags"></div>
+        <div class="final-content">
+            <div class="photo-wrapper">
+                <img src="photo.jpg" alt="Birthday Person" class="main-photo">
+                <div class="sticker s1">⚡</div>
+                <div class="sticker s2">🎂</div>
+            </div>
+            <div class = "long-text">
+                <b>Happy Birthday my soul</b>
+                Сегодня твой день и я хочу чтобы ты знала я люблю тебя безумно сильно. Мое самое большое желание чтобы в твоей жизни всё всё складывалось именно так как ты сама этого хочешь чтобы каждый твой день был раскрашен в цвета твоих самых смелых мечтаний. Проживай свою лучшую молодость ярко жадно и без единого капли сожаления ведь ты заслуживаешь всего самого прекрасного что есть в этом мире. Я хочу чтобы ты всегда помнила что бы ни случилось я всегда буду на твоей стороне. Даже если весь мир решит ополчиться против тебя я буду тем человеком который будет крепко держать тебя за руку и стоять рядом до самого конца. И пусть я вредина и возможно никогда не отдам тебе своё любимое мороженое но ты та единственная которой я не раздумывая отдала своё сердце. Ты самый искренний и светлый человек которого я когда либо встречала. Ты стала для меня той самой главной причиной почему я всем сердцем верю в настоящую женскую дружбу. У меня просто не хватит всех слов мира чтобы описать твою доброту и ту чистоту которую ты носишь в себе. Я бесконечно восхищаюсь тобой жан. Ты самый невероятный человек в моей судьбе. Благодаря тебе я начала смотреть на этот мир совершенно другими глазами. Именно ты научила меня чувствовать эмпатию беречь чувства других людей и ценить то что скрыто внутри. Ты поменяла меня сделала меня лучше и просто глядя на тебя мне хочется расти и меняться в лучшую сторону каждый день. Ты моя сестра подаренная мне не кровью а самим небом. Я безгранично благодарна твоей маме за то что она подарила этому миру такого чудесного человека а мне тебя. Пусть твоя жизнь будет похожа на самую добрую сказку а я всегда буду рядом чтобы разделить с тобой каждый её момент.
+                <b>С днем рождения моё сокровище!</b>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToScreen2() {
+            document.getElementById('screen1').classList.add('hidden');
+            setTimeout(() => document.getElementById('screen2').classList.remove('hidden'), 400);
+        }
+        function goToScreen3() {
+            document.getElementById('screen2').classList.add('hidden');
+            setTimeout(() => {
+                const s3 = document.getElementById('screen3');
+                s3.classList.add('visible');
+                window.scrollTo(0, 0);
+                startConfetti();
+            }, 400);
+        }
+        function startConfetti() {
+            const colors = ['#ffffff', '#ffcdd2', '#ff8a80'];
+            setInterval(() => {
+                const c = document.createElement('div');
+                c.classList.add('confetti');
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 5000);
+            }, 150);
+        }
+    </script>
+</body>
+</html>
